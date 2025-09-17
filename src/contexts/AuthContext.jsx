@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useContext, useState, useEffect } from 'react'
 
 const AuthContext = createContext()
 
@@ -11,51 +11,59 @@ export function useAuth() {
 }
 
 export function AuthProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  const login = (email, password) => {
-    // Mock login logic
-    if (email && password) {
-      setUser({
-        userId: '1',
-        email,
-        subscriptionTier: 'Pro',
-        createdAt: new Date().toISOString()
-      })
-      setIsAuthenticated(true)
-      return true
+  useEffect(() => {
+    // Simulate loading user from localStorage
+    const savedUser = localStorage.getItem('user')
+    if (savedUser) {
+      setUser(JSON.parse(savedUser))
     }
-    return false
+    setLoading(false)
+  }, [])
+
+  const login = async (email, password) => {
+    // Simulate API call
+    const mockUser = {
+      id: '1',
+      email,
+      name: email.split('@')[0],
+      subscriptionTier: 'pro',
+      createdAt: new Date().toISOString()
+    }
+    
+    setUser(mockUser)
+    localStorage.setItem('user', JSON.stringify(mockUser))
+    return mockUser
   }
 
-  const signup = (email, password, name) => {
-    // Mock signup logic
-    if (email && password && name) {
-      setUser({
-        userId: '1',
-        email,
-        name,
-        subscriptionTier: 'Basic',
-        createdAt: new Date().toISOString()
-      })
-      setIsAuthenticated(true)
-      return true
+  const signup = async (email, password, name) => {
+    // Simulate API call
+    const mockUser = {
+      id: Date.now().toString(),
+      email,
+      name,
+      subscriptionTier: 'basic',
+      createdAt: new Date().toISOString()
     }
-    return false
+    
+    setUser(mockUser)
+    localStorage.setItem('user', JSON.stringify(mockUser))
+    return mockUser
   }
 
   const logout = () => {
     setUser(null)
-    setIsAuthenticated(false)
+    localStorage.removeItem('user')
   }
 
   const value = {
     user,
-    isAuthenticated,
     login,
     signup,
-    logout
+    logout,
+    loading
   }
 
   return (

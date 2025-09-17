@@ -7,12 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: 'hsl(210 25% 97%)',
-        accent: 'hsl(180 60% 55%)',
-        primary: 'hsl(220 80% 50%)',
-        surface: 'hsl(0 0% 100%)',
-        'text-primary': 'hsl(210 25% 15%)',
-        'text-secondary': 'hsl(210 25% 45%)',
+        bg: 'hsl(210, 25%, 97%)',
+        accent: 'hsl(180, 60%, 55%)',
+        primary: 'hsl(220, 80%, 50%)',
+        surface: 'hsl(0, 0%, 100%)',
+        'text-primary': 'hsl(210, 25%, 15%)',
+        'text-secondary': 'hsl(210, 25%, 45%)',
       },
       borderRadius: {
         'xs': '4px',

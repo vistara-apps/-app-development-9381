@@ -1,173 +1,199 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
-import { useApp } from '../contexts/AppContext'
-import { PenTool, Calendar, TrendingUp, FileText, ArrowRight } from 'lucide-react'
-import Card from '../components/Card'
-import Button from '../components/Button'
+import { useProject } from '../contexts/ProjectContext'
+import { PenTool, Calendar, BarChart3, TrendingUp, Users, Eye } from 'lucide-react'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
-export default function Dashboard() {
-  const { content, scheduledPosts } = useApp()
+function Dashboard() {
+  const { currentProject, content, scheduledPosts } = useProject()
 
   const stats = [
     {
-      name: 'Content Created',
-      value: content.length,
-      icon: FileText,
-      color: 'text-blue-600',
-      bg: 'bg-blue-100'
+      name: 'Total Content Created',
+      value: content.length.toString(),
+      icon: PenTool,
+      change: '+12%',
+      changeType: 'positive'
     },
     {
-      name: 'Posts Scheduled',
-      value: scheduledPosts.length,
+      name: 'Scheduled Posts',
+      value: scheduledPosts.filter(post => post.status === 'pending').length.toString(),
       icon: Calendar,
-      color: 'text-green-600',
-      bg: 'bg-green-100'
+      change: '+3%',
+      changeType: 'positive'
     },
     {
-      name: 'Engagement Rate',
-      value: '12.4%',
+      name: 'Total Engagement',
+      value: '2.4K',
       icon: TrendingUp,
-      color: 'text-purple-600',
-      bg: 'bg-purple-100'
+      change: '+18%',
+      changeType: 'positive'
+    },
+    {
+      name: 'Followers Growth',
+      value: '+127',
+      icon: Users,
+      change: '+23%',
+      changeType: 'positive'
     }
   ]
 
-  const recentContent = content.slice(0, 3)
+  const chartData = [
+    { name: 'Mon', engagement: 400, reach: 240 },
+    { name: 'Tue', engagement: 300, reach: 139 },
+    { name: 'Wed', engagement: 200, reach: 980 },
+    { name: 'Thu', engagement: 278, reach: 390 },
+    { name: 'Fri', engagement: 189, reach: 480 },
+    { name: 'Sat', engagement: 239, reach: 380 },
+    { name: 'Sun', engagement: 349, reach: 430 }
+  ]
+
+  const recentContent = content.slice(-3).reverse()
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-text-primary">Dashboard</h1>
-          <p className="text-text-secondary mt-1">
-            Here's what's happening with your content today
-          </p>
-        </div>
-        <Link to="/create">
-          <Button className="mt-4 md:mt-0 flex items-center">
-            <PenTool className="mr-2 h-4 w-4" />
-            Create Content
-          </Button>
-        </Link>
+      <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-6 text-white">
+        <h1 className="text-2xl font-bold mb-2">
+          Welcome back to {currentProject?.name || 'ContentSpark AI'}!
+        </h1>
+        <p className="opacity-90">
+          Here's an overview of your content performance and upcoming scheduled posts.
+        </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {stats.map((stat) => (
-          <Card key={stat.name}>
-            <div className="flex items-center">
-              <div className={`p-3 rounded-lg ${stat.bg}`}>
-                <stat.icon className={`h-6 w-6 ${stat.color}`} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {stats.map((stat, index) => {
+          const IconComponent = stat.icon
+          return (
+            <div key={index} className="card-default">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-text-secondary font-medium">
+                    {stat.name}
+                  </p>
+                  <p className="text-2xl font-bold text-text-primary mt-1">
+                    {stat.value}
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <IconComponent className="h-6 w-6 text-primary" />
+                </div>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-text-secondary">{stat.name}</p>
-                <p className="text-2xl font-semibold text-text-primary">{stat.value}</p>
+              <div className="mt-4 flex items-center">
+                <span className={`text-sm font-medium ${
+                  stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'
+                }`}>
+                  {stat.change}
+                </span>
+                <span className="text-text-secondary text-sm ml-1">
+                  from last week
+                </span>
               </div>
             </div>
-          </Card>
-        ))}
+          )
+        })}
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Analytics Chart */}
+        <div className="lg:col-span-2 card-default">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-semibold text-text-primary">
+              Engagement Overview
+            </h2>
+            <div className="flex items-center space-x-2">
+              <div className="flex items-center">
+                <div className="w-3 h-3 bg-primary rounded-full mr-2"></div>
+                <span className="text-sm text-text-secondary">Engagement</span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-3 h-3 bg-accent rounded-full mr-2"></div>
+                <span className="text-sm text-text-secondary">Reach</span>
+              </div>
+            </div>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="name" stroke="#64748b" />
+                <YAxis stroke="#64748b" />
+                <Tooltip />
+                <Line 
+                  type="monotone" 
+                  dataKey="engagement" 
+                  stroke="hsl(220, 80%, 50%)" 
+                  strokeWidth={2}
+                  dot={{ fill: 'hsl(220, 80%, 50%)', strokeWidth: 2 }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="reach" 
+                  stroke="hsl(180, 60%, 55%)" 
+                  strokeWidth={2}
+                  dot={{ fill: 'hsl(180, 60%, 55%)', strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Recent Content */}
+        <div className="card-default">
+          <h2 className="text-lg font-semibold text-text-primary mb-6">
+            Recent Content
+          </h2>
+          <div className="space-y-4">
+            {recentContent.length > 0 ? (
+              recentContent.map((item) => (
+                <div key={item.id} className="border-l-4 border-primary pl-4">
+                  <h3 className="font-medium text-text-primary text-sm">
+                    {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+                  </h3>
+                  <p className="text-text-secondary text-sm mt-1 line-clamp-2">
+                    {item.generatedText?.substring(0, 80)}...
+                  </p>
+                  <p className="text-xs text-text-secondary mt-2">
+                    {new Date(item.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8">
+                <PenTool className="h-12 w-12 text-text-secondary/50 mx-auto mb-3" />
+                <p className="text-text-secondary">No content created yet</p>
+                <p className="text-sm text-text-secondary mt-1">
+                  Start creating content to see it here
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Quick Actions */}
-      <Card>
-        <h2 className="text-xl font-semibold text-text-primary mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link to="/create" className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-            <PenTool className="h-8 w-8 text-primary mb-2" />
-            <h3 className="font-medium text-text-primary">Generate Content</h3>
-            <p className="text-sm text-text-secondary">Create new posts with AI</p>
-          </Link>
-          <Link to="/brand-kit" className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-            <div className="h-8 w-8 bg-accent rounded mb-2"></div>
-            <h3 className="font-medium text-text-primary">Manage Brand</h3>
-            <p className="text-sm text-text-secondary">Update brand assets</p>
-          </Link>
-          <Link to="/templates" className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-            <div className="h-8 w-8 bg-green-500 rounded mb-2"></div>
-            <h3 className="font-medium text-text-primary">Browse Templates</h3>
-            <p className="text-sm text-text-secondary">Find design templates</p>
-          </Link>
-          <Link to="/schedule" className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-            <Calendar className="h-8 w-8 text-purple-600 mb-2" />
-            <h3 className="font-medium text-text-primary">Schedule Posts</h3>
-            <p className="text-sm text-text-secondary">Plan your content</p>
-          </Link>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="card-default text-center group hover:shadow-lg transition-shadow cursor-pointer">
+          <PenTool className="h-8 w-8 text-primary mx-auto mb-3" />
+          <h3 className="font-semibold text-text-primary mb-1">Create Content</h3>
+          <p className="text-text-secondary text-sm">Generate new AI-powered content</p>
         </div>
-      </Card>
-
-      {/* Recent Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-text-primary">Recent Content</h2>
-            <Link to="/create" className="text-primary hover:underline text-sm flex items-center">
-              View all <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </div>
-          {recentContent.length > 0 ? (
-            <div className="space-y-3">
-              {recentContent.map((item) => (
-                <div key={item.contentId} className="p-3 border rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-text-primary capitalize">{item.type}</span>
-                    <span className="text-xs text-text-secondary">
-                      {new Date(item.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <p className="text-sm text-text-secondary mt-1 line-clamp-2">{item.generatedText}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-text-secondary">No content created yet</p>
-              <Link to="/create">
-                <Button size="sm" className="mt-2">Create your first content</Button>
-              </Link>
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-text-primary">Upcoming Posts</h2>
-            <Link to="/schedule" className="text-primary hover:underline text-sm flex items-center">
-              View all <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </div>
-          {scheduledPosts.length > 0 ? (
-            <div className="space-y-3">
-              {scheduledPosts.slice(0, 3).map((post) => (
-                <div key={post.scheduledPostId} className="p-3 border rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-text-primary capitalize">{post.platform}</span>
-                    <span className="text-xs text-text-secondary">
-                      {new Date(post.scheduledTime).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <div className="flex items-center mt-1">
-                    <div className={`w-2 h-2 rounded-full mr-2 ${
-                      post.status === 'pending' ? 'bg-yellow-400' :
-                      post.status === 'posted' ? 'bg-green-400' : 'bg-red-400'
-                    }`}></div>
-                    <span className="text-sm text-text-secondary capitalize">{post.status}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-text-secondary">No scheduled posts</p>
-              <Link to="/schedule">
-                <Button size="sm" className="mt-2">Schedule your first post</Button>
-              </Link>
-            </div>
-          )}
-        </Card>
+        
+        <div className="card-default text-center group hover:shadow-lg transition-shadow cursor-pointer">
+          <Calendar className="h-8 w-8 text-primary mx-auto mb-3" />
+          <h3 className="font-semibold text-text-primary mb-1">Schedule Posts</h3>
+          <p className="text-text-secondary text-sm">Plan your content calendar</p>
+        </div>
+        
+        <div className="card-default text-center group hover:shadow-lg transition-shadow cursor-pointer">
+          <BarChart3 className="h-8 w-8 text-primary mx-auto mb-3" />
+          <h3 className="font-semibold text-text-primary mb-1">View Analytics</h3>
+          <p className="text-text-secondary text-sm">Track performance metrics</p>
+        </div>
       </div>
     </div>
   )
 }
+
+export default Dashboard
